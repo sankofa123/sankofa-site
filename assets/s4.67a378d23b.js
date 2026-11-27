@@ -9571,7 +9571,8 @@ Object.assign(EN, {
      4. Proposer d'installer l'appli, seulement aux personnes qui ont un compte
      ========================================================= */
   function maybeInstall(){
-    if(!state.account || $("#instNudge")) return;
+    if($("#instNudge")) return;
+    if(!/iphone|ipad|ipod|android/i.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && "ontouchend" in document)) return;
     if(typeof isStandalone === "function" && isStandalone()) return;
     if(typeof isFramed === "function" && isFramed()) return;
     if(ls.get("skf-inst-done")) return;
@@ -9579,15 +9580,15 @@ Object.assign(EN, {
     if(document.querySelector("#modal.show, #sheet.show, #lvlup.show") || document.body.classList.contains("focus")) return;
     document.body.insertAdjacentHTML("beforeend", `<div class="instnudge" id="instNudge" role="dialog" aria-label="${t("Installer Sankofa")}">
       <div class="inico"><svg viewBox="0 0 32 32"><path d="M4.5 17.5 1.8 13.2l4.4 2.1z" fill="#F2F3EF"/><ellipse cx="14.5" cy="20" rx="9.5" ry="6.2" transform="rotate(-12 14.5 20)" fill="#F2F3EF"/><path d="M21.5 17.2C25.8 11 21 4.6 15.4 7.4" fill="none" stroke="#F2F3EF" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.6" cy="8.6" r="3.3" fill="#F2F3EF"/><path d="M12.2 10.3 10.3 13.4l3.4-1.6z" fill="#F2F3EF"/><ellipse cx="11.6" cy="14.6" rx="2.5" ry="1.9" fill="#C8962E"/><circle cx="15.6" cy="7.9" r=".9" fill="#121315"/><path d="M12.5 25.5v4M17 25v4.5" stroke="#F2F3EF" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-      <div class="intx"><b>${t("Ajoute Sankofa à ton écran d'accueil")}</b><span>${t("Ton passeport à portée de main, en un geste.")}</span></div>
-      <div class="inbtns"><button class="cta" id="instGo">${t("Comment faire")}</button><button class="linkbtn" id="instNo">${t("Plus tard")}</button></div></div>`);
+      <div class="intx"><b>${t("Ajoute Sankofa à ton écran d'accueil")}</b><span>${t("Gratuit, sans store, en deux secondes.")}</span></div>
+      <div class="inbtns"><button class="cta" id="instGo">${(typeof installEvt !== "undefined" && installEvt) ? t("Installer") : t("Comment faire")}</button><button class="linkbtn" id="instNo">${t("Plus tard")}</button></div></div>`);
     const el = $("#instNudge"); requestAnimationFrame(()=>el.classList.add("show"));
     const close = ()=>{ el.classList.remove("show"); setTimeout(()=>el.remove(), 300); };
-    $("#instGo").onclick = ()=>{ ls.set("skf-inst-done", "1"); close(); openInstall(); };
+    $("#instGo").onclick = async ()=>{ ls.set("skf-inst-done", "1"); close(); if(typeof installEvt !== "undefined" && installEvt){ installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt = null; } else openInstall(); };
     $("#instNo").onclick = ()=>{ ls.set("skf-inst-later", String(Date.now())); close(); };
   }
   addEventListener("appinstalled", ()=>ls.set("skf-inst-done", "1"));
-  setTimeout(maybeInstall, 25000);
+  setTimeout(maybeInstall, 30000);
 
   /* =========================================================
      5. Espace enseignant (lien discret en bas de page)
@@ -9687,7 +9688,7 @@ Object.assign(EN, {
  "J'ai eu {s} sur {n} au quiz {c}, niveau {l}, sur Sankofa. Tu fais mieux ?":"I got {s} out of {n} on the {c} quiz, {l} level, on Sankofa. Can you do better?",
  "Lien du défi copié. Envoie-le à un ami.":"Challenge link copied. Send it to a friend.","Copie le lien du défi :":"Copy the challenge link:",
  "Progression non sauvegardée : crée un compte pour la garder":"Progress not saved: create an account to keep it",
- "Ajoute Sankofa à ton écran d'accueil":"Add Sankofa to your home screen","Ton passeport à portée de main, en un geste.":"Your passport one tap away.","Comment faire":"Show me how",
+ "Ajoute Sankofa à ton écran d'accueil":"Add Sankofa to your home screen","Ton passeport à portée de main, en un geste.":"Your passport one tap away.","Gratuit, sans store, en deux secondes.":"Free, no app store, two seconds.","Installer":"Install","Comment faire":"Show me how",
  "Espace enseignant":"Teacher space","Ta classe sur Sankofa.":"Your class on Sankofa.",
  "Crée une classe, donne le code à tes élèves, et vois ce que chacun a appris : tampons, points, dernière activité. Les élèves ne voient jamais les résultats des autres.":"Create a class, give the code to your students, and see what each one has learned: stamps, points, last activity. Students never see each other's results.",
  "Pour créer une classe ou en rejoindre une, il faut un compte. Le quiz en direct, lui, se joue sans compte.":"You need an account to create or join a class. The live quiz can be played without one.",
@@ -11808,6 +11809,84 @@ Object.assign(EN, {
  "Statistiques":"Statistics","Statistiques (fondateur)":"Statistics (founder)",
  "Aperçu fondateur : toutes les récompenses débloquées":"Founder preview: all rewards unlocked","Activé":"On","Désactivé":"Off"
 });
+
+/* ---------- Installer l'appli : explication visuelle, adaptée au téléphone et au navigateur ---------- */
+(function(){
+  const ss = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} } };
+  const SITE_URL = "https://sankofa-atlas.org";
+  const UA = navigator.userAgent;
+  const IOS = /iphone|ipad|ipod/i.test(UA) || (/Macintosh/.test(UA) && "ontouchend" in document);
+  const ANDROID = /android/i.test(UA);
+  const INAPP = (/Instagram/i.test(UA) && "Instagram") || (/FBAN|FBAV|FB_IAB/i.test(UA) && "Facebook") || (/Snapchat/i.test(UA) && "Snapchat")
+    || (/musical_ly|TikTok|BytedanceWebview/i.test(UA) && "TikTok") || (/LinkedInApp/i.test(UA) && "LinkedIn") || (/Twitter/i.test(UA) && "X") || null;
+  const IOS_OTHER = IOS && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA);
+  window.skfInApp = INAPP;
+  const EN = typeof LANG !== "undefined" && LANG === "en";
+  const T = (fr, en)=> EN ? en : fr;
+  const DE = INAPP ? (/^[AEIOUY]/i.test(INAPP) ? "d'" : "de ") + INAPP : "";
+
+  const SVG = {
+    share:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M7 11H5v10h14V11h-2"/></svg>`,
+    plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>`,
+    dots:`<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`,
+    vdots:`<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>`,
+    ok:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,
+    bird:`<svg viewBox="-2.55 0.6 32 32"><path d="M4.5 17.5 1.8 13.2l4.4 2.1z" fill="#F2F3EF"/><ellipse cx="14.5" cy="20" rx="9.5" ry="6.2" transform="rotate(-12 14.5 20)" fill="#F2F3EF"/><path d="M12.5 25.5v4M17 25v4.5" stroke="#F2F3EF" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="11.6" cy="14.6" rx="2.5" ry="1.9" fill="#C8962E"/><path d="M21.5 17.2C25.8 11 21 4.6 15.4 7.4" fill="none" stroke="#F2F3EF" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.6" cy="8.6" r="3.3" fill="#F2F3EF"/><path d="M12.2 10.3 10.3 13.4l3.4-1.6z" fill="#F2F3EF"/></svg>`
+  };
+  const key = (ic, label)=>`<span class="ikey">${SVG[ic] || ""}${label ? `<b>${label}</b>` : ""}</span>`;
+
+  function steps(){
+    if(INAPP) return { lead: T(`Tu es dans le navigateur ${DE}. On ne peut pas y installer Sankofa : ouvre d'abord le site dans ${IOS ? "Safari" : "Chrome"}.`, `You're in ${INAPP}'s browser, which can't install apps. Open the site in ${IOS ? "Safari" : "Chrome"} first.`),
+      list: [ T(`Touche ${key("dots")} en haut à droite de l'écran.`, `Tap ${key("dots")} at the top right.`),
+              T(`Choisis ${key("", IOS ? "Ouvrir dans Safari" : "Ouvrir dans Chrome")} (ou « Ouvrir dans le navigateur »).`, `Choose ${key("", IOS ? "Open in Safari" : "Open in Chrome")} (or “Open in browser”).`),
+              T("Reviens ici : le bouton d'installation t'attend.", "Then come back here: the install button will be waiting.") ], copy: true };
+    if(IOS && IOS_OTHER) return { list: [ T(`Touche ${key("share")} Partager, en haut à droite de la barre d'adresse.`, `Tap ${key("share")} Share, at the right of the address bar.`),
+      T(`Choisis ${key("plus", "Sur l'écran d'accueil")}.`, `Choose ${key("plus", "Add to Home Screen")}.`), T(`Touche ${key("", "Ajouter")}. C'est fait.`, `Tap ${key("", "Add")}. Done.`) ], arrow: "top" };
+    if(IOS) return { list: [ T(`Touche ${key("share")} Partager, en bas de l'écran. Tu ne le vois pas ? Touche d'abord ${key("dots")}.`, `Tap ${key("share")} Share at the bottom. Can't see it? Tap ${key("dots")} first.`),
+      T(`Fais défiler et choisis ${key("plus", "Sur l'écran d'accueil")}.`, `Scroll and choose ${key("plus", "Add to Home Screen")}.`), T(`Touche ${key("", "Ajouter")}. L'icône apparaît avec tes applis.`, `Tap ${key("", "Add")}. The icon appears with your apps.`) ], arrow: "bottom" };
+    if(ANDROID) return { list: [ T(`Touche ${key("vdots")} en haut à droite de Chrome.`, `Tap ${key("vdots")} at the top right of Chrome.`),
+      T(`Choisis ${key("plus", "Installer l'application")} ou « Ajouter à l'écran d'accueil ».`, `Choose ${key("plus", "Install app")} or “Add to Home screen”.`), T(`Confirme avec ${key("", "Installer")}.`, `Confirm with ${key("", "Install")}.`) ], arrow: "top" };
+    return { list: [ T("Clique sur l'icône d'installation à droite de la barre d'adresse (Chrome, Edge), ou dans Safari : Fichier, puis « Ajouter au Dock ».", "Click the install icon at the right of the address bar (Chrome, Edge), or in Safari: File, then “Add to Dock”."),
+      T("Sankofa s'ouvre alors dans sa propre fenêtre.", "Sankofa then opens in its own window.") ] };
+  }
+
+  function arrow(where){
+    document.querySelector(".iarrow")?.remove();
+    if(!where) return;
+    document.body.insertAdjacentHTML("beforeend", `<div class="iarrow ${where}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>`);
+  }
+
+  window.openInstall = openInstall = function(){
+    document.getElementById("inappBar")?.remove();
+    const m = $("#modal"), s = steps(), done = typeof isStandalone === "function" && isStandalone();
+    const direct = !done && typeof installEvt !== "undefined" && installEvt;
+    m.innerHTML = `<div class="mbox install install2" role="dialog" aria-modal="true" aria-labelledby="iT"><button class="mclose" aria-label="${t("Fermer")}">×</button>
+      <div class="ihero"><div class="iicon">${SVG.bird}</div>
+        <div><div class="eyebrow">${T("Application gratuite", "Free app")}</div><h2 id="iT">${T("Sankofa sur ton écran d'accueil.", "Sankofa on your home screen.")}</h2></div></div>
+      <p class="ilead">${T("Pas besoin de store : une icône, plein écran, et les fiches lisibles même sans réseau.", "No app store needed: an icon, full screen, and pages that work offline.")}</p>
+      ${done ? `<p class="idone">${SVG.ok}${T("Sankofa est déjà installée sur cet appareil.", "Sankofa is already installed on this device.")}</p>`
+        : direct ? `<button class="cta sfull" id="iGo">${T("Installer Sankofa", "Install Sankofa")}</button><p class="inote">${T("Un seul geste, ça prend deux secondes.", "One tap, two seconds.")}</p>`
+        : `${s.lead ? `<p class="iwarn">${s.lead}</p>` : ""}<ol class="isteps2">${s.list.map((x, i)=>`<li><span class="inum">${i + 1}</span><span>${x}</span></li>`).join("")}</ol>
+           ${s.copy ? `<button class="cta ghost sfull" id="iCopy">${T("Copier le lien du site", "Copy the site link")}</button>` : ""}`}
+    </div>`;
+    m.classList.add("show");
+    const close = ()=>{ m.classList.remove("show"); arrow(null); };
+    m.querySelector(".mclose").onclick = close; m.onclick = e=>{ if(e.target === m) close(); };
+    if(!done && !direct && s.arrow) arrow(s.arrow);
+    const go = $("#iGo"); if(go) go.onclick = async ()=>{ installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt = null; close(); };
+    const cp = $("#iCopy"); if(cp) cp.onclick = async ()=>{ try{ await navigator.clipboard.writeText(SITE_URL + "/"); cp.textContent = T("Lien copié. Colle-le dans " + (IOS ? "Safari" : "Chrome") + ".", "Link copied. Paste it in " + (IOS ? "Safari" : "Chrome") + "."); }catch(e){} };
+  };
+
+  /* Bandeau discret pour les navigateurs d'Instagram, TikTok, Snapchat… */
+  function inAppBar(){
+    if(!INAPP || ss.get("skf-inapp-x") || document.getElementById("inappBar")) return;
+    document.body.insertAdjacentHTML("beforeend", `<div class="inappbar" id="inappBar" role="note"><span>${T(`Tu es dans ${INAPP}. Pour garder ta progression et installer l'appli, ouvre Sankofa dans ${IOS ? "Safari" : "Chrome"}.`, `You're in ${INAPP}. To keep your progress and install the app, open Sankofa in ${IOS ? "Safari" : "Chrome"}.`)}</span>
+      <button type="button" class="linkbtn" id="inappHow">${T("Comment ?", "How?")}</button><button type="button" class="inx" id="inappX" aria-label="${t("Fermer")}">×</button></div>`);
+    $("#inappHow").onclick = ()=>openInstall();
+    $("#inappX").onclick = ()=>{ ss.set("skf-inapp-x", "1"); $("#inappBar").remove(); };
+  }
+  setTimeout(inAppBar, 4500);
+})();
 
 /* ================= DÉMARRAGE ================= */
 if(LANG==="en") applyContentEN2();
