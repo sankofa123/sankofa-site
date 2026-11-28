@@ -1398,8 +1398,17 @@ const store = {
   set(v){ try{ localStorage.setItem("sankofa",JSON.stringify(v)); }catch(e){} }
 };
 let state = Object.assign({visited:[],stamps:{},xp:0,layersSeen:[],streak:0,lastDaily:null,tour:false,badges:[]},store.get());
+addEventListener("load", ()=>{ if(fixXP()) save(); });
 for(const k in state.stamps){ if(typeof state.stamps[k]==="string") state.stamps[k]={r:1,d:state.stamps[k]}; }
-function save(){ store.set(state); checkBadges(); cloudSave(); }
+/* XP abîmé (valeur invalide) : on le reconstitue à partir des niveaux déjà réussis */
+function fixXP(){
+  if(Number.isFinite(state.xp)) return false;
+  let x = 0;
+  for(const k of (state.cleared||[])){ const lv = +String(k).split(":")[1]; const L = LEVELS[lv]; if(L) x += (L.n||4)*(L.xp||0) + ([20,40,80,160,240][lv]||0); }
+  x += 20*Object.keys(state.stamps||{}).length*0 + ((state.dossiers||[]).length*25) + ((state.notions||[]).length*15) + (state.profile ? 20 : 0);
+  state.xp = Math.max(x, 0); return true;
+}
+function save(){ fixXP(); store.set(state); checkBadges(); cloudSave(); }
 function visit(id){ if(!state.visited.includes(id)){ state.visited.push(id); save(); } }
 function checkBadges(){
   BADGES.forEach(b=>{ if(!state.badges.includes(b.id) && b.ok(state)){ state.badges.push(b.id); store.set(state); setTimeout(()=>toast(`Badge débloqué : ${b.n}`),900); } });
@@ -2326,7 +2335,7 @@ async function initCloud(){
     try{ const ps = await user.profiles([id]); MYNAME = (ps[id]&&ps[id].name)||""; }catch(e){}
     const t = setTimeout(()=>renderAccount(),10000);
     const snap = await db.doc(`data/users/${id}/passport`).get(); clearTimeout(t);
-    if(snap.exists){ state = mergeState(state, snap.data()); store.set(state); }
+    if(snap.exists){ state = mergeState(state, snap.data()); fixXP(); store.set(state); }
     cloudReady = true; cloudSave(); renderAccount();
     const v = location.hash.slice(1)||"globe"; if(["passeport","apprendre","explorer"].includes(v)||v.startsWith("quiz-")||v.startsWith("pays-")) route();
   }catch(e){ renderAccount(); }
@@ -2402,7 +2411,7 @@ function xpFor(opt, score, won){
   if(!opt.id) return 0;
   const key = opt.id+":"+opt.lv; state.cleared = state.cleared||[];
   const first = !state.cleared.includes(key);
-  if(won && first){ state.cleared.push(key); return score*LEVELS[opt.lv].xp + [20,40,80,160][opt.lv]; }
+  if(won && first){ state.cleared.push(key); return score*((LEVELS[opt.lv]||{}).xp||0) + ([20,40,80,160,240][opt.lv]||0); }
   return first ? score*Math.ceil(LEVELS[opt.lv].xp/2) : score;
 }
 function celebrate(lv){
@@ -4231,7 +4240,7 @@ function xpFor(opt, score, won){
   if(!opt.id) return 0;
   const key = opt.id+":"+opt.lv; state.cleared = state.cleared||[];
   const first = !state.cleared.includes(key);
-  if(won && first){ state.cleared.push(key); return score*LEVELS[opt.lv].xp + [20,40,80,160][opt.lv]; }
+  if(won && first){ state.cleared.push(key); return score*((LEVELS[opt.lv]||{}).xp||0) + ([20,40,80,160,240][opt.lv]||0); }
   return first ? score*Math.ceil(LEVELS[opt.lv].xp/2) : score;
 }
 MISSION_POOL.push({k:"dossier",n:1,t:"Lire un dossier jusqu'au bout"});
