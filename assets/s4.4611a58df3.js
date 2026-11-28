@@ -2442,12 +2442,12 @@ function bump(k, uniq){
   const w = week();
   if(uniq){ const u = k+":"+uniq; if(w.seen.includes(u)) return; w.seen.push(u); }
   w.c[k] = (w.c[k]||0)+1;
-  for(const mk of w.m){ const M = MISSION_POOL.find(x=>x.k===mk); if(!w.done.includes(mk) && (w.c[mk]||0)>=M.n){ w.done.push(mk); const before=levelInfo().l; state.xp += 40; toast(`Défi réussi : ${M.t} · +40 XP`); if(levelInfo().l>before) setTimeout(()=>celebrate(levelInfo()),600); } }
+  for(const mk of w.m){ const M = MISSION_POOL.find(x=>x.k===mk); if(!M) continue; if(!w.done.includes(mk) && (w.c[mk]||0)>=M.n){ w.done.push(mk); const before=levelInfo().l; state.xp += 40; toast(`Défi réussi : ${M.t} · +40 XP`); if(levelInfo().l>before) setTimeout(()=>celebrate(levelInfo()),600); } }
   save();
 }
 function missionsHTML(){
   const w = week();
-  return `<div class="missions">${w.m.map(mk=>{ const M = MISSION_POOL.find(x=>x.k===mk), c = Math.min(M.n, w.c[mk]||0), ok = w.done.includes(mk);
+  return `<div class="missions">${w.m.filter(mk=>MISSION_POOL.some(x=>x.k===mk)).map(mk=>{ const M = MISSION_POOL.find(x=>x.k===mk), c = Math.min(M.n, w.c[mk]||0), ok = w.done.includes(mk);
     return `<div class="mission ${ok?"ok":""}"><div class="mring" style="--p:${c/M.n}"><span>${ok?"✓":`${c}/${M.n}`}</span></div><div><b>${esc(M.t)}</b><span>${ok?"Réussi · +40 XP":"+40 XP"}</span></div></div>`; }).join("")}</div>`;
 }
 function streakHTML(){
@@ -3328,7 +3328,7 @@ function bump(k, uniq){
   if(!MISSION_POOL.some(x=>x.k===k)) return;
   if(uniq!=null){ const u = k+":"+uniq; if(w.seen.includes(u)) return; w.seen.push(u); }
   w.c[k] = (w.c[k]||0)+1;
-  for(const mk of w.m){ const M = MISSION_POOL.find(x=>x.k===mk); if(!w.done.includes(mk) && (w.c[mk]||0)>=M.n){ w.done.push(mk); const before=levelInfo().l; state.xp += 40; toast(t("Défi réussi : {x} · +40 XP",{x:t(M.t)})); if(levelInfo().l>before) queueCelebration({level:levelInfo().l}); } }
+  for(const mk of w.m){ const M = MISSION_POOL.find(x=>x.k===mk); if(!M) continue; if(!w.done.includes(mk) && (w.c[mk]||0)>=M.n){ w.done.push(mk); const before=levelInfo().l; state.xp += 40; toast(t("Défi réussi : {x} · +40 XP",{x:t(M.t)})); if(levelInfo().l>before) queueCelebration({level:levelInfo().l}); } }
   save();
 }
 function learned(kind, x){
@@ -3337,7 +3337,7 @@ function learned(kind, x){
 }
 function missionsHTML(){
   const w = week();
-  return `<div class="missions">${w.m.map(mk=>{ const M = MISSION_POOL.find(x=>x.k===mk), c = Math.min(M.n, w.c[mk]||0), ok = w.done.includes(mk);
+  return `<div class="missions">${w.m.filter(mk=>MISSION_POOL.some(x=>x.k===mk)).map(mk=>{ const M = MISSION_POOL.find(x=>x.k===mk), c = Math.min(M.n, w.c[mk]||0), ok = w.done.includes(mk);
     return `<div class="mission ${ok?"ok":""}"><div class="mring" style="--p:${c/M.n}"><span>${ok?"✓":`${c}/${M.n}`}</span></div><div><b>${esc(t(M.t))}</b><span>${ok?t("Réussi · +40 XP"):"+40 XP"}</span></div></div>`; }).join("")}</div>`;
 }
 function streakHTML(){
@@ -3659,15 +3659,29 @@ function idCardHTML(p){
 
 /* ---------- Compte ---------- */
 function mergeState(a,b){
-  const o = {...a};
-  o.xp = Math.max(a.xp||0,b.xp||0);
-  o.stamps = {...(a.stamps||{})}; for(const k in (b.stamps||{})){ if(!o.stamps[k] || b.stamps[k].r>o.stamps[k].r) o.stamps[k]=b.stamps[k]; }
-  for(const k of ["visited","layersSeen","badges","notions","termsSeen","cleared"]) o[k] = Array.from(new Set([...(a[k]||[]),...(b[k]||[])]));
-  if((b.lastDaily && (!a.lastDaily || new Date(b.lastDaily)>new Date(a.lastDaily)))){ o.lastDaily=b.lastDaily; o.streak=b.streak; }
+  a = a || {}; b = b || {};
+  const o = {...b, ...a};
+  /* XP : le plus grand total, plus les niveaux réussis seulement de l'autre côté (sinon ces points seraient perdus) */
+  const num = v=> Number.isFinite(v) ? v : 0, ax = num(a.xp), bx = num(b.xp);
+  const big = ax >= bx ? a : b, small = ax >= bx ? b : a, bigC = new Set(big.cleared || []);
+  let extra = 0;
+  for(const k of (small.cleared || [])){ if(bigC.has(k)) continue; const lv = +String(k).split(":")[1], L = LEVELS[lv]; if(L) extra += (L.n||4)*(L.xp||0) + ([20,40,80,160,240][lv]||0); }
+  for(const d of (small.dossiers || [])) if(!(big.dossiers || []).includes(d)) extra += 25;
+  for(const n of (small.notions || [])) if(!(big.notions || []).includes(n)) extra += 15;
+  o.xp = Math.max(ax, bx) + Math.min(extra, Math.min(ax, bx));
+  o.stamps = {...(a.stamps||{})}; for(const k in (b.stamps||{})){ if(!o.stamps[k] || (b.stamps[k].r||0) > (o.stamps[k].r||0)) o.stamps[k]=b.stamps[k]; }
+  for(const k of ["visited","layersSeen","badges","notions","termsSeen","cleared","dossiers","follows"]) o[k] = Array.from(new Set([...(a[k]||[]),...(b[k]||[])]));
+  if(Array.isArray(a.mist) || Array.isArray(b.mist)){ const seen = new Set(); o.mist = [...(a.mist||[]), ...(b.mist||[])].filter(m=>m && m.q && !seen.has(m.q) && seen.add(m.q)).slice(-60); }
+  for(const k of ["gameBest","bestStreak","tsec"]) if(a[k] != null || b[k] != null) o[k] = Math.max(num(a[k]), num(b[k]));
+  if(a.ysec || b.ysec){ o.ysec = {...(b.ysec||{})}; for(const y in (a.ysec||{})) o.ysec[y] = Math.max(num(o.ysec[y]), num(a.ysec[y])); }
+  { const da = a.lastDaily ? new Date(a.lastDaily) : null, db = b.lastDaily ? new Date(b.lastDaily) : null;
+    const [nw, od] = (db && (!da || db > da)) ? [b, a] : [a, b], dN = nw.lastDaily ? new Date(nw.lastDaily) : null, dO = od.lastDaily ? new Date(od.lastDaily) : null;
+    o.lastDaily = nw.lastDaily ?? od.lastDaily ?? null; o.streak = num(nw.streak);
+    if(dN && dO){ const gap = Math.round((dN - dO) / 864e5); if(gap === 1) o.streak = Math.max(o.streak, num(od.streak) + 1); else if(gap === 0) o.streak = Math.max(num(nw.streak), num(od.streak)); } }
   o.resumeQ = ((b.resumeQ?.d||0) > (a.resumeQ?.d||0)) ? b.resumeQ : (a.resumeQ ?? b.resumeQ ?? null);
   o.tour = !!(a.tour||b.tour); o.cos = a.cos || b.cos;
   o.profile = a.profile || b.profile; o.dailyLog = Array.from(new Set([...(a.dailyLog||[]),...(b.dailyLog||[])])).slice(-30);
-  o.week = (a.week && b.week && a.week.id===b.week.id) ? (a.week.done.length>=b.week.done.length?a.week:b.week) : (a.week||b.week);
+  o.week = (a.week && b.week && a.week.id===b.week.id) ? ((a.week.done||[]).length>=(b.week.done||[]).length?a.week:b.week) : (a.week||b.week);
   return o;
 }
 function cloudSave(){
@@ -8068,7 +8082,7 @@ moreQ("804",{
     ["Dans quelle région une guerre éclate-t-elle en 2014 entre l'armée ukrainienne et des séparatistes ?",["Le Donbass","La Galicie","La Transcarpatie","La Bessarabie"],0,"Le Donbass, à l'est du pays."],
     ["Quelle ville est en grande partie détruite au début de l'invasion de 2022 ?",["Marioupol","Lviv","Odessa","Tchernihiv"],0,"Marioupol, sur la mer d'Azov."],
     ["Combien d'enfants l'ONU a-t-elle vérifiés parmi les civils tués entre février 2022 et juin 2026 ?",["83","803","8 030","80 300"],1,"803 enfants, sur au moins 16 431 civils tués."],
-    ["Combien de réfugiés ukrainiens étaient enregistrés dans le monde fin 2025 ?",["586 000","1,86 million","5,86 millions","15,8 millions"],2,"5,86 millions, auxquels s'ajoutent 3,7 millions de déplacés internes."],
+    ["Quelle centrale nucléaire, la plus grande d'Europe, est occupée par l'armée russe depuis 2022 ?",["Zaporijia","Tchernobyl","Rivne","Khmelnytskyï"],0,"La centrale de Zaporijia, occupée depuis mars 2022."],
     ["Pour quel motif la CPI a-t-elle émis un mandat d'arrêt contre Vladimir Poutine en mars 2023 ?",["La déportation illégale d'enfants","Le siège de Marioupol","L'annexion de la Crimée","Les frappes sur le réseau électrique"],0,"La déportation illégale d'enfants ukrainiens vers la Russie."],
     ["Combien de journalistes ont été tués par des drones russes en 2025 ?",["Un","Quatre","Quatorze","Quarante"],1,"Quatre, le chiffre le plus élevé pour ce type d'attaque depuis 2022."],
     ["Selon l'ONU, quelles armes causent la plus grande part des victimes civiles ?",["Les missiles et drones à longue portée","Les mines","Les armes légères","Les frappes aériennes sur le front"],0,"Les missiles et drones à longue portée, qui frappent les villes loin du front."]]
@@ -8079,7 +8093,7 @@ moreQ("804",{
     ["In which region did a war break out in 2014 between the Ukrainian army and separatists?",["The Donbas","Galicia","Transcarpathia","Bessarabia"],"The Donbas, in the east of the country."],
     ["Which city was largely destroyed at the start of the 2022 invasion?",["Mariupol","Lviv","Odesa","Chernihiv"],"Mariupol, on the Sea of Azov."],
     ["How many children did the UN verify among civilians killed between February 2022 and June 2026?",["83","803","8,030","80,300"],"803 children, out of at least 16,431 civilians killed."],
-    ["How many Ukrainian refugees were registered worldwide at the end of 2025?",["586,000","1.86 million","5.86 million","15.8 million"],"5.86 million, plus 3.7 million internally displaced people."],
+    ["Which nuclear plant, the largest in Europe, has been occupied by the Russian army since 2022?",["Zaporizhzhia","Chernobyl","Rivne","Khmelnytskyi"],"The Zaporizhzhia plant, occupied since March 2022."],
     ["On what grounds did the ICC issue an arrest warrant for Vladimir Putin in March 2023?",["The unlawful deportation of children","The siege of Mariupol","The annexation of Crimea","Strikes on the power grid"],"The unlawful deportation of Ukrainian children to Russia."],
     ["How many journalists were killed by Russian drones in 2025?",["One","Four","Fourteen","Forty"],"Four, the highest figure for this type of attack since 2022."],
     ["According to the UN, which weapons cause the largest share of civilian casualties?",["Long-range missiles and drones","Mines","Small arms","Air strikes on the front"],"Long-range missiles and drones, which strike cities far from the front."]]
@@ -8094,7 +8108,7 @@ moreQ("156",{
     ["Quelle institution publie le rapport du 31 août 2022 sur le Xinjiang ?",["Le Haut-Commissariat aux droits de l'homme","La Cour pénale internationale","Le Conseil de sécurité","L'UNESCO"],0,"Le Haut-Commissariat des Nations unies aux droits de l'homme."],
     ["Combien de « transferts de main-d'œuvre » prévoyait le plan quinquennal 2021-2025 du Xinjiang ?",["137 500","1,375 million","13,75 millions","137 millions"],2,"Plus de 13,75 millions, un dispositif qui touche aussi les Tibétains."],
     ["En quelle année l'Union européenne adopte-t-elle une loi contre les produits du travail forcé ?",["2017","2021","2022","2024"],3,"En 2024, trois ans après les États-Unis."],
-    ["Quel pays a renvoyé des Ouïghours vers la Chine en 2025 ?",["La Thaïlande","La Turquie","Le Kazakhstan","La Malaisie"],0,"La Thaïlande."],
+    ["Quelle ville est la capitale du Xinjiang ?",["Ürümqi","Kachgar","Lhassa","Lanzhou"],0,"Ürümqi, où des émeutes ont fait près de 200 morts en juillet 2009."],
     ["Pourquoi le rapport de l'ONU de 2022 ne parle-t-il pas de génocide ?",["Parce que le génocide exige de prouver l'intention de détruire un groupe","Parce que la Chine l'a interdit","Parce que le mot n'existe pas en droit","Parce que le rapport ne porte que sur le Tibet"],0,"Le génocide suppose de prouver l'intention de détruire un groupe ; le rapport s'en tient aux crimes contre l'humanité."]]
 },{
  m:[["In which year did Xinjiang become a “Uyghur autonomous region”?",["1949","1955","1959","2017"],"In 1955, six years after the People's Republic took control."],
@@ -8105,7 +8119,7 @@ moreQ("156",{
     ["Which institution published the 31 August 2022 report on Xinjiang?",["The UN Human Rights Office","The International Criminal Court","The Security Council","UNESCO"],"The Office of the UN High Commissioner for Human Rights."],
     ["How many “labour transfers” did Xinjiang's 2021-2025 five-year plan provide for?",["137,500","1.375 million","13.75 million","137 million"],"More than 13.75 million, a scheme that also affects Tibetans."],
     ["In which year did the European Union adopt a law against forced-labour products?",["2017","2021","2022","2024"],"In 2024, three years after the United States."],
-    ["In 2025, which country deported Uyghurs to China?",["Thailand","Turkey","Kazakhstan","Malaysia"],"Thailand."],
+    ["Which city is the capital of Xinjiang?",["Urumqi","Kashgar","Lhasa","Lanzhou"],"Urumqi, where riots left nearly 200 dead in July 2009."],
     ["Why does the 2022 UN report not speak of genocide?",["Because genocide requires proof of intent to destroy a group","Because China forbade it","Because the word does not exist in law","Because the report only covers Tibet"],"Genocide requires proving the intent to destroy a group; the report sticks to crimes against humanity."]]
 });
 
@@ -8115,10 +8129,10 @@ moreQ("231",{
     ["Pour quelle raison Abiy Ahmed reçoit-il le prix Nobel de la paix en 2019 ?",["La paix avec l'Érythrée","La fin de la guerre du Tigré","L'accueil des réfugiés","La libération des prisonniers politiques"],0,"Pour la paix conclue avec l'Érythrée."],
     ["En quel mois de 2020 éclate la guerre du Tigré ?",["En mars","En juin","En novembre","En décembre"],2,"En novembre 2020, entre le gouvernement fédéral et les autorités du Tigré."],
     ["Dans quelle ville est signé l'accord qui met fin aux combats au Tigré ?",["Pretoria","Addis-Abeba","Nairobi","Alger"],0,"À Pretoria, en Afrique du Sud, le 2 novembre 2022."],
-    ["Quelles milices l'armée affronte-t-elle en Amhara depuis 2023 ?",["Les Fano","Les Chabab","Les Janjawids","Les Mai-Mai"],0,"Les milices Fano, autrefois alliées contre le Tigré."],
+    ["Quel ouvrage l'Éthiopie a-t-elle inauguré sur le Nil Bleu en septembre 2025 ?",["Le Grand barrage de la Renaissance","Le haut barrage d'Assouan","Le barrage de Kariba","Le barrage d'Inga"],0,"Le Grand barrage de la Renaissance, source de tensions avec l'Égypte."],
     ["Combien de personnes restent déplacées au Tigré ?",["76 000","760 000","1,9 million","7,2 millions"],1,"Plus de 760 000 personnes."],
-    ["Combien d'élèves n'ont pas pu aller à l'école en 2024-2025 à cause des conflits ?",["720 000","1,9 million","7,2 millions","12 millions"],2,"Plus de 7,2 millions d'élèves."],
-    ["Combien de réfugiés l'Éthiopie accueille-t-elle ?",["Environ 100 000","Environ 500 000","Plus d'un million","Plus de cinq millions"],2,"Plus d'un million, venus du Soudan du Sud, de Somalie, d'Érythrée et du Soudan."],
+    ["Contre quel voisin l'Éthiopie a-t-elle mené une guerre de 1998 à 2000 ?",["L'Érythrée","La Somalie","Le Soudan","Le Kenya"],0,"L'Érythrée. La paix n'est signée qu'en 2018."],
+    ["Quelle bataille de 1896 permet à l'Éthiopie de repousser l'Italie ?",["Adoua","Magdala","Mekele","Gondar"],0,"La bataille d'Adoua, le 1er mars 1896, devenue un symbole de résistance pour toute l'Afrique."],
     ["Le comité Nobel peut-il retirer un prix déjà attribué ?",["Non, il ne retire jamais ses prix","Oui, sur vote des lauréats","Oui, à la demande de l'ONU","Oui, après dix ans"],0,"Non : le comité Nobel ne retire pas ses prix, ce qui a relancé le débat autour d'Abiy Ahmed."]]
 },{
  m:[["Which military junta overthrew Emperor Haile Selassie in 1974?",["The Derg","The TPLF","The Fano","The OLF"],"The Derg, which ruled until 1991."],
@@ -8126,10 +8140,10 @@ moreQ("231",{
     ["For what achievement was Abiy Ahmed awarded the 2019 Nobel Peace Prize?",["Peace with Eritrea","The end of the Tigray war","Hosting refugees","Freeing political prisoners"],"For the peace concluded with Eritrea."],
     ["In which month of 2020 did the Tigray war break out?",["March","June","November","December"],"November 2020, between the federal government and the Tigray authorities."],
     ["In which city was the agreement ending the fighting in Tigray signed?",["Pretoria","Addis Ababa","Nairobi","Algiers"],"In Pretoria, South Africa, on 2 November 2022."],
-    ["Which former allies against Tigray has the army fought in Amhara since 2023?",["The Fano","Al-Shabaab","The Janjaweed","The Mai-Mai"],"The Fano militias, once allies against Tigray."],
+    ["Which structure did Ethiopia inaugurate on the Blue Nile in September 2025?",["The Grand Ethiopian Renaissance Dam","The Aswan High Dam","The Kariba Dam","The Inga Dam"],"The Grand Ethiopian Renaissance Dam, a source of tension with Egypt."],
     ["How many people remain displaced in Tigray?",["76,000","760,000","1.9 million","7.2 million"],"More than 760,000 people."],
-    ["How many pupils could not go to school in 2024-2025 because of conflict?",["720,000","1.9 million","7.2 million","12 million"],"More than 7.2 million pupils."],
-    ["Roughly how many refugees live in Ethiopia?",["About 100,000","About 500,000","More than one million","More than five million"],"More than one million, from South Sudan, Somalia, Eritrea and Sudan."],
+    ["Which neighbour did Ethiopia fight a war against from 1998 to 2000?",["Eritrea","Somalia","Sudan","Kenya"],"Eritrea. Peace was only signed in 2018."],
+    ["Which 1896 battle allowed Ethiopia to drive back Italy?",["Adwa","Magdala","Mekelle","Gondar"],"The battle of Adwa, on 1 March 1896, which became a symbol of resistance for all of Africa."],
     ["Can the Nobel committee withdraw a prize already awarded?",["No, it never withdraws its prizes","Yes, by a vote of laureates","Yes, at the UN's request","Yes, after ten years"],"No: the Nobel committee does not withdraw its prizes, which reignited the debate around Abiy Ahmed."]]
 });
 
@@ -8140,7 +8154,7 @@ moreQ("706",{
     ["À quelle organisation Al-Chabab est-il lié ?",["Al-Qaïda","L'État islamique","Boko Haram","Les talibans"],0,"À Al-Qaïda."],
     ["En quelle année Al-Chabab perd-il Mogadiscio ?",["2006","2007","2011","2017"],2,"En 2011, mais le groupe contrôle encore de vastes zones rurales."],
     ["Depuis quand une force de l'Union africaine soutient-elle le gouvernement somalien ?",["1992","2006","2007","2011"],2,"Depuis 2007."],
-    ["Combien de violations graves contre des enfants l'ONU a-t-elle vérifiées en Somalie en 2025 ?",["219","2 195","21 950","219 500"],1,"2 195 violations graves."],
+    ["Quelle bataille d'octobre 1993 pousse les États-Unis à quitter la Somalie ?",["La bataille de Mogadiscio","La bataille de Kismayo","La bataille de Baidoa","La bataille de Hargeisa"],0,"La bataille de Mogadiscio : 18 soldats américains et des centaines de Somaliens sont tués. Les troupes américaines partent en 1994."],
     ["Quelle part des 260 000 morts de la famine de 2011 étaient des enfants de moins de cinq ans ?",["Un dixième","Un quart","La moitié","Les trois quarts"],2,"La moitié, selon une étude commandée par l'ONU."],
     ["Combien de personnes sont en crise alimentaire ou pire au début de 2026 ?",["650 000","3,3 millions","6,5 millions","16,5 millions"],2,"Environ 6,5 millions, presque deux fois plus qu'à la mi-2025."],
     ["Combien de personnes ont été nouvellement déplacées depuis janvier 2026, selon le NRC ?",["54 000","540 000","3,3 millions","5,4 millions"],1,"540 000 personnes, déplacées par la sécheresse et les combats."]]
@@ -8151,7 +8165,7 @@ moreQ("706",{
     ["To which organisation is Al-Shabaab linked?",["Al-Qaeda","Islamic State","Boko Haram","The Taliban"],"To Al-Qaeda."],
     ["In which year did Al-Shabaab lose Mogadishu?",["2006","2007","2011","2017"],"In 2011, but the group still controls vast rural areas."],
     ["Since when has an African Union force supported the Somali government?",["1992","2006","2007","2011"],"Since 2007."],
-    ["In 2025, how many grave violations against Somali children did the UN verify?",["219","2,195","21,950","219,500"],"2,195 grave violations."],
+    ["Which October 1993 battle led the United States to leave Somalia?",["The battle of Mogadishu","The battle of Kismayo","The battle of Baidoa","The battle of Hargeisa"],"The battle of Mogadishu: 18 US soldiers and hundreds of Somalis were killed. US troops left in 1994."],
     ["What share of the 260,000 deaths in the 2011 famine were children under five?",["One tenth","One quarter","Half","Three quarters"],"Half, according to a UN-commissioned study."],
     ["At the start of 2026, how many Somalis were in food crisis or worse?",["650,000","3.3 million","6.5 million","16.5 million"],"About 6.5 million, almost twice as many as in mid-2025."],
     ["How many people have been newly displaced since January 2026, according to the NRC?",["54,000","540,000","3.3 million","5.4 million"],"540,000 people, displaced by drought and fighting."]]
@@ -8166,7 +8180,7 @@ moreQ("466",{
     ["Dans quelle ville l'accord de paix de 2015 est-il signé ?",["Alger","Bamako","Ouagadougou","Paris"],0,"À Alger."],
     ["En quelles années les militaires prennent-ils le pouvoir ?",["2012 et 2015","2020 et 2021","2013 et 2022","2016 et 2023"],1,"En août 2020, puis de nouveau en mai 2021."],
     ["Combien de personnes ont connu une insécurité alimentaire aiguë pendant la soudure de 2026 ?",["150 000","1,5 million","5,1 millions","15 millions"],1,"1,5 million de personnes, alors que le PAM a dû réduire ses distributions."],
-    ["Avec quels pays le Mali forme-t-il l'Alliance des États du Sahel ?",["Le Burkina Faso et le Niger","Le Sénégal et la Mauritanie","L'Algérie et la Libye","Le Tchad et le Nigeria"],0,"Avec le Burkina Faso et le Niger."],
+    ["Quel souverain de l'empire du Mali est célèbre pour son pèlerinage à La Mecque en 1324 ?",["Soundiata Keïta","Mansa Moussa","Askia Mohammed","Sonni Ali"],1,"Mansa Moussa. Sa richesse en or a marqué les chroniqueurs du Caire."],
     ["Quelle pénurie frappe le Mali depuis le blocus djihadiste de septembre 2025 ?",["De carburant","D'eau","De riz","D'électricité"],0,"Une grave pénurie de carburant, qui paralyse aussi l'aide humanitaire."]]
 },{
  m:[["Which city of the Mali empire was a great centre of learning in the Middle Ages?",["Timbuktu","Bamako","Gao","Kayes"],"Timbuktu, whose mausoleums are listed as World Heritage."],
@@ -8177,7 +8191,7 @@ moreQ("466",{
     ["In which city was the 2015 peace agreement signed?",["Algiers","Bamako","Ouagadougou","Paris"],"In Algiers."],
     ["In which years did the military seize power?",["2012 and 2015","2020 and 2021","2013 and 2022","2016 and 2023"],"In August 2020, then again in May 2021."],
     ["How many people faced acute food insecurity during the 2026 lean season?",["150,000","1.5 million","5.1 million","15 million"],"1.5 million people, while the WFP had to cut its distributions."],
-    ["Which two neighbours joined Mali in the Alliance of Sahel States?",["Burkina Faso and Niger","Senegal and Mauritania","Algeria and Libya","Chad and Nigeria"],"With Burkina Faso and Niger."],
+    ["Which ruler of the Mali empire is famous for his pilgrimage to Mecca in 1324?",["Sundiata Keita","Mansa Musa","Askia Mohammad","Sonni Ali"],"Mansa Musa. His wealth in gold struck the chroniclers of Cairo."],
     ["Which shortage has hit Mali since the jihadist blockade of September 2025?",["Fuel","Water","Rice","Electricity"],"A severe fuel shortage, which also paralyses humanitarian aid."]]
 });
 

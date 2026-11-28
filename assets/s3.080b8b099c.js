@@ -28,19 +28,30 @@
   function withTimeout(p, ms){ return Promise.race([p, new Promise(function(_,r){ setTimeout(function(){ r(new Error("timeout")); }, ms); })]); }
   async function authCall(path, body){
     var r = await withTimeout(fetch(URL_+"/auth/v1/"+path, {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify(body)}), 8000);
-    if(!r.ok){ var tx = ""; try{ tx = (await r.text()).slice(0,200); }catch(e){} note("auth "+path.split("?")[0]+" -> "+r.status+" "+tx); throw new Error("auth "+r.status); }
+    if(!r.ok){ var tx = ""; try{ tx = (await r.text()).slice(0,200); }catch(e){} note("auth "+path.split("?")[0]+" -> "+r.status+" "+tx); var er = new Error("auth "+r.status); er.status = r.status; throw er; }
     note("auth "+path.split("?")[0]+" -> ok");
     var j = await r.json();
     return {at:j.access_token, rt:j.refresh_token, exp:Date.now()+((j.expires_in||3600)-60)*1000, uid:j.user&&j.user.id};
   }
+  /* Une seule demande de session à la fois. Si le renouvellement échoue à cause du réseau
+     (délai dépassé, serveur indisponible), on garde la session actuelle et on réessaiera :
+     on ne la remplace par une session anonyme vide que si le serveur la refuse clairement. */
+  var inflight = null;
   async function session(){
     if(sess && sess.exp > Date.now()) return sess;
-    var s = sess || load();
-    if(s && s.exp > Date.now()){ sess = s; return s; }
-    if(s && s.rt){ try{ var n = await authCall("token?grant_type=refresh_token", {refresh_token:s.rt}); n.uid = n.uid||s.uid; keep(n); return n; }catch(e){} }
-    var a = await authCall("signup", {data:{}}); keep(a); return a;
+    if(inflight) return inflight;
+    inflight = (async function(){
+      var s = sess || load();
+      if(s && s.exp > Date.now()){ sess = s; return s; }
+      if(s && s.rt){
+        try{ var n = await authCall("token?grant_type=refresh_token", {refresh_token:s.rt}); n.uid = n.uid||s.uid; keep(n); return n; }
+        catch(e){ var st = e && e.status; if(!st || st >= 500 || st === 429 || st === 408) throw e; note("session refusée ("+st+"), nouvelle session invité"); }
+      }
+      var a = await authCall("signup", {data:{}}); keep(a); return a;
+    })();
+    try{ return await inflight; } finally { inflight = null; }
   }
-  function init(){ return ready || (ready = session()); }
+  function init(){ return ready || (ready = session().catch(function(e){ ready = null; throw e; })); }
   async function rest(method, qs, body, prefer){
     var s = await session();
     var h = {apikey:KEY, Authorization:"Bearer "+s.at, "Content-Type":"application/json"};
