@@ -1,0 +1,3 @@
+# Branche de stockage des vidéos Instagram : Netlify ne doit jamais la construire ni la mettre en ligne.
+[build]
+  ignore = "exit 0"
