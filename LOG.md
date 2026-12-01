@@ -14,3 +14,12 @@ Leçons : quiz et chiffres-choc en tête ; temps moyen regardé de 4 à 5 s seul
 Compte anglais créé le 01/12 : premiers chiffres à lire le 02/12.
 
 Sujets déjà traités : Soudan (x3), Congo (x2), Palestine/Gaza (x3), Afghanistan (x2), Ouïghours, Haïti, Yézidis, Nigeria (top 3).
+
+## 2026-12-01 (2e passage, 16 h 20)
+Statistiques : Buffer n'a rien rafraîchi depuis le 30/11 17 h 30. Pas encore de chiffres pour Yézidis (sombre), Haïti, Ouïghours (FR) ni pour la présentation 3 peuples du compte anglais. Classement inchangé : Gaza en points reste le meilleur de la journée du 30/11 (147 vues, 5,0 s, 6 j'aime, 1 partage, 1 enregistrement, portée 129) ; quiz Soudan du 29/11 toujours en tête des vues (176).
+Décision : on reste sur le quiz joué sur le vrai site (format le plus regardé), uniquement des pays jamais traités, accroche écrite comme un fait-choc.
+Programmé, compte français : Yémen (01/12 18 h 30), Mauritanie (01/12 21 h 30), Rohingyas (02/12 12 h 30), Syrie (02/12 15 h 30), Corée du Nord (02/12 18 h 30), Ukraine (02/12 21 h 30).
+Compte anglais : le passage précédent avait programmé 5 reels hors des créneaux du RUNBOOK (01/12 18 h 30 et 22 h ; 02/12 15 h, 19 h, 22 h 30). Avec la règle des 3 h, un seul créneau libre : Yemen EN le 02/12 à 12 h. Le compte anglais n'aura donc que 2 reels le 01/12. Au prochain passage, revenir aux créneaux 14/17/20/23 h.
+À faire : versions anglaises de Mauritanie, Rohingyas, Syrie, Corée du Nord, Ukraine (cfg FR dans reel/afg, à décliner comme cfg_en_yemen.json).
+Piège : pour un pays à un seul chiffre, card2 = « Aller beaucoup plus loin » (carte du dossier) ; la frise chronologique n'affiche que les deux premières dates.
+Sujets déjà traités : Soudan (x3), Congo (x2), Palestine/Gaza (x3), Afghanistan (x2), Ouïghours, Haïti, Yézidis, Nigeria (top 3), Yémen, Mauritanie, Rohingyas, Syrie, Corée du Nord, Ukraine.
