@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IS;src:url(is.woff2)}
+@font-face{font-family:IS;font-style:italic;src:url(isi.woff2)}
+@font-face{font-family:G;src:url(g4.woff2)}
+@font-face{font-family:G;font-weight:500;src:url(g5.woff2)}
+@font-face{font-family:GM;src:url(gm.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F2F3EF}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;background:#F2F3EF;color:#121315}
+#cam{position:absolute;inset:0}
+.layer{position:absolute;inset:0;opacity:0}
+.rank{position:absolute;left:70px;top:250px;font:400 520px/1 IS,serif;color:#121315;opacity:.08}
+.shape{position:absolute;left:140px;top:560px;width:800px;height:640px}
+.name{position:absolute;left:70px;right:70px;top:1230px;text-align:center;font:400 104px/1.02 IS,serif}
+.num{position:absolute;left:0;right:0;top:1440px;text-align:center;font:400 220px/1 IS,serif;letter-spacing:-.01em}
+.lab{position:absolute;left:0;right:0;top:1680px;text-align:center;font:400 38px/1.3 G;color:#3C4046}
+#hook .l1{position:absolute;left:0;right:0;top:520px;text-align:center;font:400 330px/1 IS,serif}
+#hook .l2{position:absolute;left:60px;right:60px;top:950px;text-align:center;font:400 96px/1.06 IS,serif}
+#hook .l2 em{font-style:italic;background:#DCE6D4;outline:3px solid #2E4A36;padding:0 .14em}
+#hook .l3{position:absolute;left:0;right:0;top:1230px;text-align:center;font:28px/1 GM;letter-spacing:.18em;color:#5B6066}
+#end .l1{position:absolute;left:70px;right:70px;top:460px;text-align:center;font:400 92px/1.08 IS,serif}
+#end .l1 em{font-style:italic;color:#D23B3F}
+#end .l2{position:absolute;left:90px;right:90px;top:820px;text-align:center;font:400 44px/1.4 G;color:#3C4046}
+#brand{position:absolute;left:0;right:0;top:1180px;text-align:center}
+#brand svg{width:130px;height:130px}#brand div{font:30px/1 GM;letter-spacing:.08em;margin-top:18px}
+#src{position:absolute;left:50%;top:1830px;transform:translateX(-50%);background:#121315;color:#F2F3EF;font:22px/1 GM;letter-spacing:.14em;padding:13px 18px 12px;border-radius:10px;white-space:nowrap}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#bar{position:absolute;left:0;top:0;height:10px;background:#D23B3F;width:0}
+</style></head><body>
+<div id="st"><div id="cam">
+  <div class="layer" id="hook"><div class="l1">Top 3</div><div class="l2">des violations graves<br>contre <em>des enfants.</em></div><div class="l3">VÉRIFIÉES PAR L'ONU · 2025</div></div>
+  <div class="layer" id="r3"><div class="rank">3</div><canvas class="shape" width="1600" height="1280"></canvas><div class="name">Nigeria</div><div class="num">0</div><div class="lab">violations graves vérifiées</div></div>
+  <div class="layer" id="r2"><div class="rank">2</div><canvas class="shape" width="1600" height="1280"></canvas><div class="name">Congo</div><div class="num">0</div><div class="lab">violations graves vérifiées</div></div>
+  <div class="layer" id="r1"><div class="rank">1</div><canvas class="shape" width="1600" height="1280"></canvas><div class="name">Palestine</div><div class="num" style="color:#D23B3F">0</div><div class="lab">violations graves vérifiées</div></div>
+  <div class="layer" id="end"><div class="l1">Enfants <em>tués, mutilés,<br>recrutés, enlevés.</em></div><div class="l2">C'est ce que l'ONU appelle<br>des « violations graves ».</div>
+    <div id="brand"><svg viewBox="-2.55 0.6 32 32"><path d="M4.5 17.5 1.8 13.2l4.4 2.1z" fill="#121315"/><ellipse cx="14.5" cy="20" rx="9.5" ry="6.2" transform="rotate(-12 14.5 20)" fill="#121315"/><path d="M12.5 25.5v4M17 25v4.5" stroke="#121315" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="11.6" cy="14.6" rx="2.5" ry="1.9" fill="#C8962E"/><path d="M21.5 17.2C25.8 11 21 4.6 15.4 7.4" fill="none" stroke="#121315" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.6" cy="8.6" r="3.3" fill="#121315"/><path d="M12.2 10.3 10.3 13.4l3.4-1.6z" fill="#121315"/><circle cx="15.6" cy="7.9" r=".9" fill="#F2F3EF"/></svg><div>42 PAYS · SANKOFA-ATLAS.ORG</div></div></div>
+</div>
+<div id="src">ONU · RAPPORT ENFANTS ET CONFLITS ARMÉS · 2025</div><div id="src1" style="position:absolute;left:50%;top:1830px;transform:translateX(-50%);background:#121315;color:#F2F3EF;font:22px/1 GM;letter-spacing:.12em;padding:13px 18px 12px;border-radius:10px;white-space:nowrap;opacity:0">ONU · TERRITOIRE PALESTINIEN OCCUPÉ ET ISRAËL · 2025</div>
+<div id="bar"></div><div id="flash"></div></div>
+<script src="d3.min.js"></script><script src="topojson.min.js"></script><script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), P=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=2.2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const feats=topojson.feature(SRC_TOPO,SRC_TOPO.objects.countries).features;
+function draw(sel,ids,col){const cv=$(sel+' canvas'),x=cv.getContext('2d');const fc={type:'FeatureCollection',features:feats.filter(f=>ids.includes(+f.id))};
+  const pr=d3.geoMercator().fitExtent([[80,80],[1520,1200]],fc),pa=d3.geoPath(pr,x);x.beginPath();pa(fc);x.fillStyle=col;x.fill();x.lineWidth=6;x.strokeStyle='#121315';x.stroke();}
+draw('#r3',[566],'#2E4A36');draw('#r2',[180],'#2E4A36');draw('#r1',[376,275],'#D23B3F');
+// chaque bloc : [id, début, fin, impact, valeur]
+const B=[['#hook',0,2.35,.12,0],['#r3',2.45,6.05,2.5,2560],['#r2',6.15,9.75,6.2,4114],['#r1',10.25,14.0,10.3,12445],['#end',14.1,17.0,14.15,0]];
+let shake=0;
+window.seek=function(t){
+  shake=0;
+  B.forEach(([id,a,b,imp,val])=>{const el=$(id);const vis=t>=a&&t<b;el.style.opacity=vis?1:0;if(!vis)return;
+    const k=P(t,imp,imp+.35), s=1+.35*(1-back(cl(k)));el.style.transform=`scale(${1+(1-eo(P(t,a,a+.25)))*.4})`;
+    const out=P(t,b-.18,b);el.style.opacity=1-out;
+    if(t>=imp&&t<imp+.3)shake=Math.max(shake,(1-(t-imp)/.3));
+    const sh=el.querySelector('.shape');if(sh){const p=back(P(t,imp+.05,imp+.5));sh.style.transform=`scale(${.2+.8*cl(p,0,1.2)}) rotate(${(1-cl(p))*-8}deg)`;sh.style.opacity=cl(P(t,imp+.05,imp+.2));}
+    const nm=el.querySelector('.name');if(nm){const p=eo(P(t,imp+.25,imp+.6));nm.style.opacity=p;nm.style.transform=`translateY(${(1-p)*40}px)`;}
+    const n=el.querySelector('.num');if(n){const p=eo(P(t,imp+.6,imp+1.9));n.textContent=Math.round(val*p).toLocaleString('fr-FR');const hit=P(t,imp+1.9,imp+2.2);n.style.transform=`scale(${1+.12*Math.sin(hit*Math.PI)})`;}
+    const lb=el.querySelector('.lab');if(lb)lb.style.opacity=eo(P(t,imp+.9,imp+1.3));
+    const rk=el.querySelector('.rank');if(rk){const p=back(P(t,imp,imp+.4));rk.style.transform=`scale(${1.6-.6*cl(p,0,1.1)})`;}
+  });
+  // l'accroche : mots qui tombent
+  const h=$('#hook');h.querySelector('.l2').style.opacity=eo(P(t,.6,.9));h.querySelector('.l3').style.opacity=eo(P(t,1.1,1.4));
+  const e=$('#end');e.querySelector('.l2').style.opacity=eo(P(t,14.9,15.3));$('#brand').style.opacity=eo(P(t,15.5,15.9));
+  // secousse de caméra + éclair
+  const sx=Math.sin(t*90)*28*shake, sy=Math.cos(t*77)*22*shake;$('#cam').style.transform=`translate(${sx}px,${sy}px)`;
+  let fl=0;for(const [,,,imp] of B){if(t>=imp&&t<imp+.18)fl=Math.max(fl,(1-(t-imp)/.18)*(imp===10.3?.95:.55));}
+  if(t>9.75&&t<10.25)fl=Math.max(fl,P(t,9.75,10.25)*.9);
+  $('#flash').style.opacity=fl;
+  $('#src').style.opacity=eo(P(t,2.6,3.0))*(1-P(t,10.0,10.2));$('#src1').style.opacity=eo(P(t,10.4,10.7))*(1-P(t,13.8,14.1));
+  $('#bar').style.width=(1080*cl(t/17))+'px';
+};
+window.DUR=17;seek(0);
+</script></body></html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IS;src:url(is.woff2)}
+@font-face{font-family:IS;font-style:italic;src:url(isi.woff2)}
+@font-face{font-family:G;src:url(g4.woff2)}
+@font-face{font-family:GM;src:url(gm.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B0C0D}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(1000px 1300px at 50% 55%,#17191B 0%,#0B0C0D 70%);color:#EDEEEA}
+#gw{position:absolute;left:0;top:560px;width:1080px;height:1080px}
+#gw canvas{width:1080px;height:1080px}
+.t{position:absolute;left:80px;right:80px;text-align:center;opacity:0}
+.big{font:400 150px/1.02 IS,serif}
+.mid{font:400 82px/1.12 IS,serif}
+.mid em{font-style:italic;color:#E2575A}
+.sm{font:30px/1.4 GM;letter-spacing:.18em;color:#9A9D99}
+.n{font:400 260px/1 IS,serif}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23f)'/></svg>")}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%)}
+#brand{position:absolute;left:0;right:0;top:1380px;text-align:center;opacity:0}
+#brand svg{width:120px;height:120px}
+#brand div{font:28px/1 GM;letter-spacing:.2em;margin-top:18px;color:#B9BCB7}
+</style></head><body>
+<div id="st">
+  <div id="gw"><canvas id="gc" width="2160" height="2160"></canvas></div>
+  <div class="t big" id="a1" style="top:620px">3 août 2014.</div>
+  <div class="t sm" id="a2" style="top:800px">SINJAR · NORD DE L'IRAK</div>
+  <div class="t mid" id="b1" style="top:300px">L'organisation État islamique<br>attaque les Yézidis.</div>
+  <div class="t n" id="c1" style="top:300px">0</div>
+  <div class="t mid" id="c2" style="top:580px">personnes enlevées.</div>
+  <div class="t n" id="d1" style="top:300px;color:#E2575A">0</div>
+  <div class="t mid" id="d2" style="top:580px">sont toujours<br><em>portées disparues.</em></div>
+  <div class="t sm" id="src" style="top:1700px">SOURCE · GOUVERNEMENT RÉGIONAL DU KURDISTAN · AOÛT 2026</div>
+  <div class="t mid" id="e1" style="top:330px">En 2016, une commission<br>de l'ONU parle de <em>génocide.</em></div>
+  <div class="t big" id="f1" style="top:720px">On n'oublie pas.</div>
+  <div id="brand"><svg viewBox="-2.55 0.6 32 32"><path d="M4.5 17.5 1.8 13.2l4.4 2.1z" fill="#EDEEEA"/><ellipse cx="14.5" cy="20" rx="9.5" ry="6.2" transform="rotate(-12 14.5 20)" fill="#EDEEEA"/><path d="M12.5 25.5v4M17 25v4.5" stroke="#EDEEEA" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="11.6" cy="14.6" rx="2.5" ry="1.9" fill="#C8962E"/><path d="M21.5 17.2C25.8 11 21 4.6 15.4 7.4" fill="none" stroke="#EDEEEA" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.6" cy="8.6" r="3.3" fill="#EDEEEA"/><path d="M12.2 10.3 10.3 13.4l3.4-1.6z" fill="#EDEEEA"/><circle cx="15.6" cy="7.9" r=".9" fill="#0B0C0D"/></svg><div>SANKOFA</div></div>
+  <div id="vig"></div><div id="grain"></div>
+</div>
+<script src="d3.min.js"></script><script src="topojson.min.js"></script><script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), P=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eo=x=>1-Math.pow(1-x,3), lerp=(a,b,x)=>a+(b-a)*x;
+const feats=topojson.feature(SRC_TOPO,SRC_TOPO.objects.countries).features, IRQ=feats.find(f=>+f.id===368);
+const SIN=[41.85,36.32];
+const cv=$('#gc'),x=cv.getContext('2d'),S=2160;
+const pr=d3.geoOrthographic().translate([S/2,S/2]).clipAngle(90),pa=d3.geoPath(pr,x);
+function fade(id,a,b,d=.5,move=14){const el=$(id),p=eo(P(t_,a,a+d)),o=P(t_,b-d*.8,b);const v=p*(1-o);el.style.opacity=v;el.style.filter=v<1?`blur(${(1-v)*8}px)`:'none';el.style.transform=`translateY(${(1-p)*move}px)`;}
+let t_=0;
+function map(t){
+  const z=eio(P(t,2.6,16)), sc=lerp(S/2*2.2,S/2*5.2,z);
+  pr.rotate([-SIN[0]+lerp(3,0,z),-SIN[1]+lerp(1.5,0,z)]).scale(sc);
+  x.clearRect(0,0,S,S);
+  x.beginPath();for(const f of feats)pa(f);x.fillStyle='#22252A';x.fill();x.strokeStyle='rgba(237,238,234,.14)';x.lineWidth=2;x.stroke();
+  x.beginPath();pa(IRQ);x.fillStyle='#363A40';x.fill();x.strokeStyle='rgba(237,238,234,.38)';x.lineWidth=2.5;x.stroke();
+  const q=pr(SIN); if(q){ const pulse=(t%2.2)/2.2;
+    x.beginPath();x.arc(q[0],q[1],24+pulse*160,0,6.283);x.strokeStyle=`rgba(226,87,90,${.6*(1-pulse)})`;x.lineWidth=5;x.stroke();
+    x.beginPath();x.arc(q[0],q[1],16,0,6.283);x.fillStyle='#E2575A';x.fill(); }
+  const gw=$('#gw'),op=eo(P(t,2.4,3.6))*(1-P(t,15.6,16.6))*.95;gw.style.opacity=op;
+  gw.style.webkitMaskImage=gw.style.maskImage='radial-gradient(circle at 50% 50%,#000 30%,transparent 68%)';
+}
+window.seek=function(t){t_=t;map(t);
+  fade('#a1',.2,2.7,.7);fade('#a2',.9,2.7,.6);
+  fade('#b1',3.0,6.0,.6);
+  fade('#c1',6.2,9.4,.4);fade('#c2',6.5,9.4,.5);
+  $('#c1').textContent=Math.round(6417*eo(P(t,6.2,7.6))).toLocaleString('fr-FR');
+  fade('#d1',9.6,12.6,.4);fade('#d2',9.9,12.6,.5);
+  $('#d1').textContent=Math.round(2526*eo(P(t,9.6,11.0))).toLocaleString('fr-FR');
+  fade('#src',6.4,12.6,.5,0);
+  fade('#e1',12.9,15.4,.6);
+  fade('#f1',15.6,18.4,.7);
+  const b=$('#brand'),bp=eo(P(t,16.3,16.9))*(1-P(t,18.0,18.5));b.style.opacity=bp;
+};
+window.DUR=18.5;seek(0);
+</script></body></html>

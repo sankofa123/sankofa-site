@@ -1,0 +1,128 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:IS;src:url(is.woff2)}@font-face{font-family:IS;font-style:italic;src:url(isi.woff2)}
+@font-face{font-family:G;src:url(g4.woff2)}@font-face{font-family:G;font-weight:500;src:url(g5.woff2)}@font-face{font-family:GM;src:url(gm.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#0B0C0D;color:#F2F3EF;position:relative}
+canvas{position:absolute;inset:0}
+.t{position:absolute;left:0;right:0;text-align:center;opacity:0;will-change:transform,opacity}
+#eb{top:150px;font:27px/1 GM;letter-spacing:.3em;color:#8A8F96}
+#num{top:205px;font:400 200px/1 IS,serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#one{top:1180px;font:400 76px/1.1 IS,serif}
+#one em{font-style:italic;color:#F19A9C}
+.cap{top:1500px;left:90px;right:90px;font:400 46px/1.3 G;color:#D9DCD6}
+.cap em{font:italic 400 1.22em IS,serif;color:#F2F3EF}
+.src{position:absolute;left:0;right:0;bottom:70px;text-align:center;font:21px/1.5 GM;letter-spacing:.16em;color:#7C8188;text-transform:uppercase;opacity:0}
+#big2{top:205px;font:400 200px/1 IS,serif;letter-spacing:-.02em}
+#fin1{top:760px;font:400 104px/1.05 IS,serif}
+#fin1 em{font-style:italic;color:#F19A9C}
+#end{position:absolute;inset:0;background:#0B0C0D;opacity:0}
+#end svg{position:absolute;left:50%;top:560px;width:230px;height:230px;margin-left:-115px}
+#end h1{position:absolute;left:0;right:0;top:830px;text-align:center;font:400 150px/1 IS,serif;letter-spacing:-.01em}
+#end p{position:absolute;left:60px;right:60px;top:1010px;text-align:center;font:italic 400 60px/1.2 IS,serif;color:#D9DCD6}
+#end .url{position:absolute;left:50%;top:1160px;transform:translateX(-50%);background:#F2F3EF;color:#0B0C0D;font:500 42px/1 G;padding:34px 50px;border-radius:30px;white-space:nowrap}
+#end .ft{position:absolute;left:0;right:0;top:1310px;text-align:center;font:24px/1 GM;letter-spacing:.24em;color:#7C8188}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="t" id="eb">GAZA · DEPUIS OCTOBRE 2023</div>
+<div class="t" id="num">0</div>
+<div class="t" id="one">1 point <em>= 100 vies.</em></div>
+<div class="t cap" id="cap1">Palestiniens tués à Gaza<br><em>depuis octobre 2023.</em></div>
+<div class="src" id="src1">Ministère de la Santé de Gaza · 5 septembre 2026</div>
+<div class="t" id="big2">2,76 M</div>
+<div class="t cap" id="cap2">déplacements forcés en 2025.<br><em>Un toutes les 11 secondes.</em></div>
+<div class="src" id="src2">IDMC · rapport mondial 2026 · Palestine</div>
+<div class="t" id="big3" style="top:205px;font:400 200px/1 IS,serif;letter-spacing:-.02em">12 445</div>
+<div class="t cap" id="cap3">violations graves contre des enfants<br>vérifiées par l'ONU en 2025.<br><em>Le chiffre le plus élevé au monde.</em></div>
+<div class="src" id="src3">ONU · Israël et Territoire palestinien occupé · 2025</div>
+<div class="t" id="fin1">Derrière chaque point,<br><em>cent vies.</em></div>
+<div id="end"><svg viewBox="-2.55 0.6 32 32"><path d="M4.5 17.5 1.8 13.2l4.4 2.1z" fill="#F2F3EF"/><ellipse cx="14.5" cy="20" rx="9.5" ry="6.2" transform="rotate(-12 14.5 20)" fill="#F2F3EF"/><path d="M12.5 25.5v4M17 25v4.5" stroke="#F2F3EF" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="11.6" cy="14.6" rx="2.5" ry="1.9" fill="#C8962E"/><path d="M21.5 17.2C25.8 11 21 4.6 15.4 7.4" fill="none" stroke="#F2F3EF" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.6" cy="8.6" r="3.3" fill="#F2F3EF"/><path d="M12.2 10.3 10.3 13.4l3.4-1.6z" fill="#F2F3EF"/><circle cx="15.6" cy="7.9" r=".9" fill="#0B0C0D"/></svg>
+<h1>Sankofa</h1><p>Comprendre les peuples qu'on oublie.</p><div class="url">sankofa-atlas.org</div><div class="ft">GRATUIT · SANS PUB · 42 PAYS</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ez=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const eo=x=>1-Math.pow(1-cl(x),3);
+const ei=x=>Math.pow(cl(x),2.2);
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+// Bande de Gaza, contour simplifié (lon, lat)
+const G=[[34.2195,31.3220],[34.2470,31.2930],[34.2675,31.2170],[34.3810,31.3200],[34.4060,31.3570],[34.4930,31.4590],[34.5580,31.5420],[34.5000,31.5960],[34.4580,31.5550],[34.3800,31.4800],[34.3200,31.4300],[34.2600,31.3700]];
+let P=G.map(([lo,la])=>[lo*Math.cos(31.4*Math.PI/180),-la]);
+const cx0=P.reduce((s,p)=>s+p[0],0)/P.length, cy0=P.reduce((s,p)=>s+p[1],0)/P.length;
+// axe principal
+let sxx=0,syy=0,sxy=0;for(const[x,y]of P){sxx+=(x-cx0)**2;syy+=(y-cy0)**2;sxy+=(x-cx0)*(y-cy0);}
+const ang=.5*Math.atan2(2*sxy,sxx-syy);
+const rot=-ang-Math.PI/2+0.32; // axe vertical, légèrement incliné
+P=P.map(([x,y])=>{x-=cx0;y-=cy0;return[x*Math.cos(rot)-y*Math.sin(rot),x*Math.sin(rot)+y*Math.cos(rot)]});
+// le nord en haut
+if(P[6][1]>P[2][1])P=P.map(([x,y])=>[-x,-y]);
+const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+const bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys);
+const H=930,S=H/bh,CX=540,CY=890;
+P=P.map(([x,y])=>[CX+(x-(Math.min(...xs)+bw/2))*S,CY+(y-(Math.min(...ys)+bh/2))*S]);
+function inside(x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
+// grille : 737 points (73 651 / 100, arrondi au supérieur)
+const N=737;let pts=[];
+let lo=4,hi=60;for(let it=0;it<30;it++){const s=(lo+hi)/2;let n=0;for(let y=CY-H/2;y<CY+H/2;y+=s*0.866)for(let x=CX-400;x<CX+400;x+=s)if(inside(x,y))n++;if(n>=N)lo=s;else hi=s;}
+let sp=lo;
+sp=lo*1.03;for(let tries=0;tries<3000;tries++){pts=[];let row=0;for(let y=CY-H/2;y<CY+H/2;y+=sp*0.866,row++)for(let x=CX-400+(row%2?sp/2:0);x<CX+400;x+=sp)if(inside(x,y))pts.push([x,y]);if(pts.length>=N)break;sp*=0.9997;}
+// ordre d'apparition pseudo-aléatoire stable
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+pts=pts.map(p=>[p[0],p[1],rnd(),rnd(),rnd()]).sort((a,b)=>a[2]-b[2]).slice(0,N);
+const kids=new Set();while(kids.size<125)kids.add(Math.floor(rnd()*N)); // 12 445 / 100
+const R=sp*0.36;
+const ctx=$('c').getContext('2d');
+function show(id,t,a,b,dy=26,fi=.4,fo=.3){const el=$(id);const k=eo((t-a)/fi)*(1-eo((t-b)/fo));el.style.opacity=k;const u=1-eo((t-a)/fi);el.style.transform=`translateY(${u*dy}px) scale(${1+u*.05})`;el.style.filter=`blur(${u*8}px)`;}
+function src(id,t,a,b){$(id).style.opacity=cl((t-a)/.4)*(1-cl((t-b)/.3));}
+window.seek=function(t){
+  ctx.clearRect(0,0,1080,1920);
+  // vignette
+  const g=ctx.createRadialGradient(540,900,200,540,900,1200);g.addColorStop(0,'rgba(60,18,20,'+(.35*cl((t-3.2)/5))*(t<19?1:0)+')');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);
+  // contour
+  const ok=cl((t-2.7)/.8)*(t<18.9?1:1-cl((t-18.9)/.3));
+  if(ok>0){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.strokeStyle=`rgba(242,243,239,${.22*ok})`;ctx.lineWidth=2;ctx.setLineDash([6,8]);ctx.stroke();ctx.setLineDash([]);}
+  // premier point
+  const first=pts[0];
+  let filled=0;
+  if(t<3.2){
+    const k=eo((t-.4)/.35); if(k>0){
+      const m=ez((t-2.5)/.7); const x=540+(first[0]-540)*m, y=1060+(first[1]-1060)*m; const r=R*(1+ (1-m)*4.5)*k*(1+.25*Math.max(0,1-(t-.4)/.25));
+      ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fillStyle='#E5484D';ctx.fill();
+      const pr=(t-.4)%1.6/1.6; if(t<2.5){ctx.beginPath();ctx.arc(x,y,r*(1+pr*3),0,6.283);ctx.strokeStyle=`rgba(229,72,77,${(1-pr)*.5})`;ctx.lineWidth=3;ctx.stroke();}
+    }
+  } else {
+    filled=Math.min(N,1+Math.floor((N-1)*ei((t-3.2)/5.4)));
+  }
+  const full=t>=8.6;
+  const disp=ez((t-10.3)/1.6)*(1-ez((t-13.4)/.6)); // dispersion
+  const kidk=cl((t-13.7)/.5)*(t<17?1:1-cl((t-17)/.4));
+  const fade=(t<18.9?1:1-cl((t-18.9)/.4))*(1-.72*cl((t-17.0)/.5));
+  const flash=full?Math.max(0,1-(t-8.6)/.5):0;
+  if(t>=3.2) for(let i=0;i<filled;i++){
+    const p=pts[i]; const born=3.2+5.4*Math.pow(i/(N-1),1/2.2); const a=eo((t-born)/.18);
+    let x=p[0],y=p[1];
+    if(disp>0){const dx=x-CX,dy=y-CY;const d=Math.hypot(dx,dy)+1;const push=disp*(60+120*p[3]);x+=dx/d*push+Math.sin(t*3+p[4]*9)*6*disp;y+=dy/d*push*.6+Math.cos(t*2.6+p[3]*9)*6*disp;}
+    let col='229,72,77',al=1;
+    if(disp>0) al=1-.55*disp;
+    if(kidk>0){ if(kids.has(i)){col='242,243,239';al=.35+.65*kidk;} else al=Math.min(al,1-.75*kidk); }
+    al*=fade;
+    const r=R*a*(1+.6*Math.max(0,1-(t-born)/.15))*(1+flash*.25);
+    ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fillStyle=`rgba(${col},${al})`;ctx.fill();
+  }
+  // onde de déplacement
+  if(t>10.3&&t<13.5){for(let k=0;k<2;k++){const ph=((t-10.3-k*1.1)%2.2)/2.2;if(t-10.3-k*1.1<0)continue;ctx.beginPath();ctx.arc(CX,CY,60+ph*620,0,6.283);ctx.strokeStyle=`rgba(139,124,246,${(1-ph)*.55})`;ctx.lineWidth=4;ctx.stroke();}}
+  if(flash>0){ctx.fillStyle=`rgba(229,72,77,${flash*.18})`;ctx.fillRect(0,0,1080,1920);}
+  // textes
+  show('eb',t,.15,10.1,10);
+  show('one',t,.9,2.55,20);
+  const nk=t<3.2?0:(t<8.6?Math.min(73651,filled*100):73651);
+  $('num').textContent=fmt(nk); show('num',t,3.25,10.1,20,.3);
+  if(full&&t<9.2){$('num').style.transform=`scale(${1+.08*Math.max(0,1-(t-8.6)/.35)})`;}
+  show('cap1',t,3.9,10.1); src('src1',t,4.2,10.1);
+  show('big2',t,10.35,13.45,20,.35); show('cap2',t,10.6,13.45); src('src2',t,10.7,13.45);
+  show('big3',t,13.75,16.95,20,.35); show('cap3',t,14.0,16.95); src('src3',t,14.1,16.95);
+  show('fin1',t,17.15,18.85,20,.45);
+  const e=$('end'); const ek=cl((t-19.0)/.5); e.style.opacity=ek;
+  [...e.children].forEach((c,i)=>{const k=eo((t-19.2-i*.13)/.4);c.style.opacity=k;c.style.transform=(c.classList.contains('url')?'translateX(-50%) ':'')+`translateY(${(1-k)*24}px)`;});
+};
+seek(0);
+</script></body></html>
