@@ -30,7 +30,8 @@ Avant de programmer, lister les posts `scheduled` de chaque compte et ne remplir
 4. Choisir les sujets du lendemain : faire tourner les 42 pays, ne pas reprendre un pays traité dans les 3 derniers jours, sauf s'il a fait un très gros score.
 5. Fabriquer chaque reel en français et en anglais (même vidéo, deux langues). Viser 10 à 15 s, accroche dès la première seconde.
 6. Mettre en ligne : copier les MP4 dans `/tmp/reels` sous le nom `AAAA-MM-JJ-<nom>.mp4`, commit, `git -c push.negotiate=true push -q origin reels`, puis dans Supabase :
-   `select private.ig_call('upload',jsonb_build_object('src','https://raw.githubusercontent.com/sankofa123/sankofa-site/reels/'||n,'name',n)) from unnest(array['<fichier>.mp4']) n;`
+   `select private.ig_call('upload',jsonb_build_object('src','https://raw.githubusercontent.com/sankofa123/sankofa-site/<SHA_DU_COMMIT>/'||n,'name',n)) from unnest(array['<fichier>.mp4']) n;`
+   Utiliser le SHA complet du commit (`git rev-parse HEAD`) et non le nom de branche : juste après un push, l'adresse avec `reels` renvoie souvent une erreur 404 pendant quelques minutes (cache de GitHub).
    Vérifier ensuite la taille dans `storage.objects` (bucket `reels`) : elle doit égaler celle du fichier local.
 7. Programmer avec `mcp__Buffer__create_post` : mode customScheduled, dueAt en `+01:00`, schedulingType automatic, metadata.instagram `{type:"reel", shouldShareToFeed:true}`, asset vidéo `https://crcxgbzenljnolnuriln.supabase.co/storage/v1/object/public/reels/<fichier>.mp4`, thumbnailOffset sur une image forte. Pas de firstComment (offre payante).
 8. Pousser `LOG.md` mis à jour sur la branche `reel-engine`.
@@ -48,3 +49,6 @@ Tous rendent en 1080×1920, 30 i/s. Serveur local du site : `. /tmp/srv.sh` (por
 
 ## Descriptions
 Accroche dans la première ligne (seule visible), puis 2 ou 3 faits sourcés, une ligne sur Sankofa (« 42 pays, 5 niveaux, chaque chiffre avec sa source. Gratuit, sans pub. Lien en bio. »), une question pour faire commenter, une invitation à partager, la ligne des sources, puis 5 hashtags. En anglais : même structure, hashtags anglais, nombres au format anglais.
+
+## Carrousels (posts de 4 pages)
+Format 1080×1350. Modèle : `/tmp/eng/caro/haiti.html` (français) et `haiti_en.html` (anglais), rendu des 4 pages avec `python3 /tmp/eng/caro/shot.py <page> <préfixe>` (lancer depuis `/home/claude/reel/caro`, après copie du dossier). Style éditorial : fond encre ou papier, grain, carte gravée en hachures, guilloché, registre. Pas de photos de presse (droits). Publication Buffer : metadata.instagram `{type:"post", shouldShareToFeed:true}` et 4 assets image avec altText. Un carrousel par compte au maximum tous les deux jours, jamais le même sujet qu'un reel du même jour.
