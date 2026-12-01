@@ -23,3 +23,6 @@ Compte anglais : le passage précédent avait programmé 5 reels hors des créne
 À faire : versions anglaises de Mauritanie, Rohingyas, Syrie, Corée du Nord, Ukraine (cfg FR dans reel/afg, à décliner comme cfg_en_yemen.json).
 Piège : pour un pays à un seul chiffre, card2 = « Aller beaucoup plus loin » (carte du dossier) ; la frise chronologique n'affiche que les deux premières dates.
 Sujets déjà traités : Soudan (x3), Congo (x2), Palestine/Gaza (x3), Afghanistan (x2), Ouïghours, Haïti, Yézidis, Nigeria (top 3), Yémen, Mauritanie, Rohingyas, Syrie, Corée du Nord, Ukraine.
+
+## 2026-12-02 (carrousels)
+Carrousels de 4 pages programmés à la main, à 10 h (FR) et 10 h 30 (EN) : Haïti FR 02/12, Palestine FR 03/12, Liban FR 04/12, Congo FR 05/12 ; Haïti EN 03/12, Palestine EN 04/12, Liban EN 05/12, Congo EN 06/12. Ils comptent dans la limite de 10 posts programmés par compte. Noham veut des sujets forts sur les peuples les plus touchés (Gaza/Palestine, Liban, Congo, Haïti). Prochains carrousels possibles à partir du 06/12 FR et du 07/12 EN : Soudan, Afghanistan, Ouïghours, Yémen, Rohingyas.
