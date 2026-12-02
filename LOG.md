@@ -26,3 +26,18 @@ Sujets déjà traités : Soudan (x3), Congo (x2), Palestine/Gaza (x3), Afghanist
 
 ## 2026-12-02 (carrousels)
 Carrousels de 4 pages programmés à la main, à 10 h (FR) et 10 h 30 (EN) : Haïti FR 02/12, Palestine FR 03/12, Liban FR 04/12, Congo FR 05/12 ; Haïti EN 03/12, Palestine EN 04/12, Liban EN 05/12, Congo EN 06/12. Ils comptent dans la limite de 10 posts programmés par compte. Noham veut des sujets forts sur les peuples les plus touchés (Gaza/Palestine, Liban, Congo, Haïti). Prochains carrousels possibles à partir du 06/12 FR et du 07/12 EN : Soudan, Afghanistan, Ouïghours, Yémen, Rohingyas.
+
+## 2026-12-02 (bilan quotidien, 15 h 45)
+Chiffres Buffer (lus à 15 h 30, au moins 20 h après sortie sauf mention) :
+- Meilleur reel de la veille : Gaza en points, version anglaise (01/12 18 h 30) : 107 vues, portée 91, 6,05 s regardées en moyenne (record des deux comptes), 3 j'aime. Le compte anglais démarre à peine et fait déjà autant qu'un quiz français.
+- Compte français, 01/12 : quiz Ouïghours 130 vues, 4,0 s ; quiz Yémen 111 vues, 5,3 s ; quiz Mauritanie 109 vues, 3,9 s (19 h seulement). Rohingyas (02/12 12 h 30) : 46 vues, 3,0 s après 3 h.
+- Compte anglais, 01/12 : quiz Afghanistan 103 vues, 3,4 s, 2 j'aime ; présentation 3 peuples 16 vues (publiée à côté des 11 images du carrousel de test, sans doute écartée). Yemen EN (02/12 12 h) : 13 vues après 3 h.
+- Cumul depuis le 29/11 : Gaza en points FR désormais à 210 vues, 9 j'aime, 1 partage, 1 enregistrement (meilleur absolu) ; Yézidis (ambiance sombre) 133 vues, 5,3 s, 5 j'aime, 1 partage ; quiz Soudan 181 vues, 5,5 s.
+Analyse : les quiz plafonnent autour de 110 vues et 3 à 4 s regardées ; les formats visuels (points, sombre) gardent les gens plus longtemps (5,2 à 6 s) et font 3 à 5 fois plus d'interactions.
+Ce qui change : le 03/12, les 4 reels sont des animations de points, nouveau gabarit générique `reel/ad/pts_tpl.html` (forme du pays tirée de data.js, 1 point = N personnes, remplissage dès 0,3 s, accroche écrite à 0 s, chiffre final à 5,2 s, deuxième chiffre en surbrillance blanche, fin à 14,5 s au lieu de 22 s). Générateur des pages : `reel/pts/gen.py` ; son : `reel/pts_sfx.py <nombre de points> <sortie.wav>`.
+Sujets du 03/12 (jamais traités) : Venezuela (7,9 M partis, 6,9 M en Amérique latine, points qui s'en vont), Soudan du Sud (7,8 M en insécurité alimentaire sévère, 2,2 M enfants malnutris), Mali (5,1 M ont besoin d'aide, 1,5 M en insécurité alimentaire aiguë), Mozambique (1,3 M déplacés, 205 000 sur 84 sites).
+Créneaux : compte anglais, aucun créneau libre le 02/12 (19 h et 22 h 30 déjà pris, règle des 3 h) ; on revient aux créneaux 14/17/20/23 h à partir du 03/12.
+Sujets déjà traités : Soudan (x3), Congo (x2), Palestine/Gaza (x3), Afghanistan (x2), Ouïghours, Haïti, Yézidis, Nigeria (top 3), Yémen, Mauritanie, Rohingyas, Syrie, Corée du Nord, Ukraine, Venezuela, Soudan du Sud, Mali, Mozambique.
+À tester ensuite : le format sombre (Yézidis) sur un autre peuple, et comparer points contre quiz sur 24 h.
+Programmé le 03/12, compte français : Venezuela 12 h 30, Soudan du Sud 15 h 30, Mozambique 18 h 30, Mali 21 h 30. Compte anglais : Venezuela 14 h, South Sudan 17 h, Mozambique 20 h, Mali 23 h. Fichiers `2026-12-03-points-<pays>.mp4` et `2026-12-03-en-dots-<pays>.mp4` (commit reels 63b6145), tailles vérifiées dans storage. Posts programmés : 9 FR, 10 EN (limite atteinte côté anglais : le prochain passage ne pourra ajouter qu'après les sorties du 03/12).
+Note setup : `setup.sh` reste bloqué sur `python3 -m playwright install chromium` dans cet environnement (Chromium est déjà installé) ; tout le reste se fait, il suffit de relancer la dernière étape (`/tmp/srv.sh`) à la main.
