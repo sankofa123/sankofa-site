@@ -41,3 +41,18 @@ Sujets déjà traités : Soudan (x3), Congo (x2), Palestine/Gaza (x3), Afghanist
 À tester ensuite : le format sombre (Yézidis) sur un autre peuple, et comparer points contre quiz sur 24 h.
 Programmé le 03/12, compte français : Venezuela 12 h 30, Soudan du Sud 15 h 30, Mozambique 18 h 30, Mali 21 h 30. Compte anglais : Venezuela 14 h, South Sudan 17 h, Mozambique 20 h, Mali 23 h. Fichiers `2026-12-03-points-<pays>.mp4` et `2026-12-03-en-dots-<pays>.mp4` (commit reels 63b6145), tailles vérifiées dans storage. Posts programmés : 9 FR, 10 EN (limite atteinte côté anglais : le prochain passage ne pourra ajouter qu'après les sorties du 03/12).
 Note setup : `setup.sh` reste bloqué sur `python3 -m playwright install chromium` dans cet environnement (Chromium est déjà installé) ; tout le reste se fait, il suffit de relancer la dernière étape (`/tmp/srv.sh`) à la main.
+
+## 2026-12-03 (bilan quotidien, 16 h)
+Chiffres Buffer (compte français lus à 14 h 30, anglais à 13 h 20) :
+- Meilleur reel de la veille (02/12) : quiz Corée du Nord FR (18 h 30), 130 vues, portée 109, 5,65 s regardées en moyenne, 1 j'aime. Ensuite Ukraine 118 vues mais 2,4 s seulement (accroche qui ne retient pas), Syrie 116 vues / 4,2 s, Rohingyas 110 vues / 3,3 s / 3 j'aime.
+- Compte anglais en panne de portée le 02/12 : Soudan 29 vues, Ouïghours 22, Yemen 19, Haïti 5 (anciens quiz du 01/12 republiés hors créneaux). Le seul reel anglais qui a percé reste Gaza en points (119 vues, 5,9 s).
+- Carrousels : Haïti FR 5 vues, Haïti EN 0, Palestine FR 5 vues après 4 h. Le format ne prend pas pour l'instant.
+- Points du 03/12 : Venezuela FR 9 vues mais 6,7 s regardées après 2 h (trop tôt pour juger, temps de visionnage prometteur).
+- Cumul : Gaza en points FR 212 vues, 10 j'aime, 1 partage, 1 enregistrement (toujours le meilleur absolu).
+Analyse : les quiz tiennent autour de 110-130 vues ; le temps regardé dépend de l'accroche (Corée « le pays de l'esclavage moderne » 5,7 s contre Ukraine 2,4 s). Les points gardent les gens plus longtemps. On ne sait pas encore si les points font plus de vues que les quiz.
+Ce qui change le 04/12 : test A/B en alternance, 2 quiz et 2 animations de points, pour comparer sur 24 h à pays « neufs ». Accroches écrites comme un fait-choc court. Pour les points, nouvelle option : surbrillance géographique (les points du nord pour le Tigré) quand le 2e chiffre concerne une région ; générateur `reel/pts/gen2.py` (compteur en milliers pour les petits nombres).
+Programmé le 04/12, compte français : quiz Somalie 12 h 30, points Sahraouis 15 h 30, quiz Burkina Faso 18 h 30, points Éthiopie 21 h 30. Compte anglais : Somalia 14 h, Sahrawis 17 h, Burkina Faso 20 h, Ethiopia 23 h. Fichiers `2026-12-04-*.mp4` (commit reels 83c956f), tailles vérifiées dans storage. Posts programmés après ce passage : 8 FR, 10 EN (limite atteinte côté anglais tant que les reels du 03/12 ne sont pas sortis).
+Palestine et Liban écartés le 04/12 : carrousels Liban FR et Palestine EN le même jour.
+Sujets déjà traités : Soudan (x3), Congo (x2), Palestine/Gaza (x3), Afghanistan (x2), Ouïghours, Haïti, Yézidis, Nigeria (top 3), Yémen, Mauritanie, Rohingyas, Syrie, Corée du Nord, Ukraine, Venezuela, Soudan du Sud, Mali, Mozambique, Somalie, Sahraouis, Burkina Faso, Éthiopie.
+Pays jamais traités restants : Amazonie, Arabie saoudite, Baloutches, Bangladesh, Cameroun, Colombie, Côte d'Ivoire, Émirats, Érythrée, Iran, Koweït, Mexique, Nicaragua, Papouasie, Philippines, Russie, Tadjikistan, Thaïlande, Turquie (et Liban en reel). Gaza en points mérite d'être refait (score très au-dessus) un jour sans carrousel Palestine.
+Note setup : même blocage qu'hier sur l'installation de Chromium (2 min) ; `/tmp/srv.sh` existait déjà, il suffit de le lancer.
