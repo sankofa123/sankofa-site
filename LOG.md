@@ -97,3 +97,8 @@ Programmé le 08/12, compte français : Congo 12 h 30, Liban 15 h 30, Palestine 
 Sujets déjà traités : Soudan (x4), Congo (x3), Palestine/Gaza (x5), Afghanistan (x3), Ouïghours, Haïti (x2), Yézidis, Nigeria (top 3), Yémen (x2), Mauritanie, Rohingyas, Syrie (x2), Corée du Nord, Ukraine, Venezuela, Soudan du Sud, Mali, Mozambique, Somalie, Sahraouis, Burkina Faso, Éthiopie, Cameroun, Côte d'Ivoire, Iran, Liban.
 Pistes pour le 09/12 (points) : Thaïlande (586 500 apatrides, angle « Nés ici » qui a marché pour la Côte d'Ivoire), Bangladesh (971 900 Rohingyas apatrides), Ouïghours (≈ 1 M détenus), Yézidis (2 526 toujours disparus sur 6 417 enlevés), Soudan sous l'angle El-Fasher (record absolu, à refaire à partir du 10/12).
 Note setup : bloqué 10 min encore ; `setup.sh` corrigé (n'installe plus Chromium si Playwright s'importe déjà, serveur lancé avec nohup).
+
+## 2026-12-08 (0 h 20, reel du soir demandé par Noham)
+Noham veut un reel chaque soir pour ne pas casser la série, et un commentaire demandait le Kurdistan. Le site n'a pas de fiche Kurdes : les seuls chiffres sourcés liés au Kurdistan sont ceux de la fiche Yézidis (gouvernement régional du Kurdistan, Yazda). Reel points Yézidis (gen6.py, forme de l'Irak, 1 point = 10 personnes, 6 417 enlevés, surbrillance blanche des 2 526 toujours disparus), surtitre « Yézidis · Irak et Kurdistan », hashtag #kurdistan, merci au commentaire dans la description.
+Programmé : FR 08/12 0 h 45, EN 0 h 50 (commit reels cd8cf2f, tailles vérifiées). Écart de plus de 11 h avec les reels suivants. Posts programmés : 5 FR, 5 EN.
+Pour un vrai reel sur les Kurdes, il faudrait d'abord des chiffres sourcés dans une fiche du site (Turquie, Syrie, Iran et Yézidis n'en parlent qu'en texte).
